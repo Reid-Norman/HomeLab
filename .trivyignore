@@ -1,0 +1,9 @@
+# Reviewed exceptions for the weekly image scan (.github/workflows/security.yml).
+# One CVE per line, each with why it doesn't apply here. Recheck when the
+# reason could change (new platform, new image).
+
+# OpenSSL heap overflow on 32-bit systems only; the server is arm64 (64-bit).
+CVE-2026-31789
+
+# cross-spawn command injection on Windows only; every image is Linux.
+CVE-2026-137199

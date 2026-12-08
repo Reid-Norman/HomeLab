@@ -89,7 +89,7 @@ services:
   # Cloudflare Tunnel. Public hostnames are configured in the Cloudflare dashboard
   cloudflared:
     profiles: ["tunnel"]
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.0  # pinned: public edge; Dependabot bumps it
     container_name: cloudflared
     restart: unless-stopped
     security_opt:

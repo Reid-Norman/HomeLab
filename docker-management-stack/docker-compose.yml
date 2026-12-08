@@ -22,23 +22,6 @@ services:
       - "traefik.http.routers.portainer.middlewares=${ADMIN_MIDDLEWARES}"
       - "traefik.http.services.portainer.loadbalancer.server.port=9000"
 
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: watchtower
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    env_file:
-      - .env
-    environment:
-      - DOCKER_API_VERSION=1.44
-      - WATCHTOWER_CLEANUP=${WATCHTOWER_CLEANUP}
-      - WATCHTOWER_POLL_INTERVAL=${WATCHTOWER_POLL_INTERVAL}
-      - WATCHTOWER_NOTIFICATIONS=${WATCHTOWER_NOTIFICATIONS:-}
-      - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL:-}
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock  # nosemgrep: docker-socket-mount — pulls images and recreates containers
-
   uptime-kuma:
     image: louislam/uptime-kuma:1
     container_name: uptime-kuma
