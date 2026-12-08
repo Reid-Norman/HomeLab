@@ -252,6 +252,8 @@ services:
       - "traefik.http.services.recommendarr.loadbalancer.server.port=3000"
 
   # =================================== AUDIOBOOK SERVICES ===================================
+  # Audiobookshelf was removed (Dec 2026): unused, and it was public with open
+  # critical CVEs. Shelfmark still downloads audiobooks to torrent-downloads.
 
   shelfmark:
     profiles: ["audiobooks"]
@@ -279,31 +281,6 @@ services:
       - "traefik.http.routers.shelfmark.middlewares=${ADMIN_MIDDLEWARES}"
       - "traefik.http.services.shelfmark.loadbalancer.server.port=8084"
 
-  audiobookshelf:
-    profiles: ["audiobooks"]
-    image: ghcr.io/advplyr/audiobookshelf:latest
-    container_name: audiobookshelf
-    networks:
-      - ${MY_NETWORK}
-    environment:
-      - ${PUID}
-      - ${PGID}
-      - ${TZ}
-    volumes:
-      - audiobookshelf-config:/config
-      - audiobookshelf-metadata:/metadata
-      - torrent-downloads:/media
-    ports:
-      - 13378:80
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.audiobookshelf.rule=Host(`audiobookshelf.${DOMAIN}`)"
-      - "traefik.http.routers.audiobookshelf.entrypoints=websecure"
-      - "traefik.http.services.audiobookshelf.loadbalancer.server.port=80"
-
 volumes:
   # Shared services
   torrent-downloads:
@@ -318,8 +295,6 @@ volumes:
   recommendarr-data:
 
   # Audiobook services
-  audiobookshelf-config:
-  audiobookshelf-metadata:
   shelfmark-config:
 
 networks:

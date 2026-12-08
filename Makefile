@@ -8,31 +8,31 @@ NETWORKING_PROFILES ?= tunnel
 
 deploy-media:
 	@echo "Starting docker-media-stack (movies & TV)..."
-	cd docker-media-stack && COMPOSE_PROFILES=media docker compose up -d
+	cd docker-media-stack && COMPOSE_PROFILES=media docker compose up -d --pull always
 
 deploy-audiobooks:
 	@echo "Starting docker-media-stack (audiobooks)..."
-	cd docker-media-stack && COMPOSE_PROFILES=audiobooks docker compose up -d
+	cd docker-media-stack && COMPOSE_PROFILES=audiobooks docker compose up -d --pull always
 
 deploy-media-full:
 	@echo "Starting docker-media-stack (all media)..."
-	cd docker-media-stack && COMPOSE_PROFILES=media,audiobooks docker compose up -d
+	cd docker-media-stack && COMPOSE_PROFILES=media,audiobooks docker compose up -d --pull always
 
 deploy-management:
 	@echo "Starting docker-management-stack..."
-	cd docker-management-stack && docker compose up -d
+	cd docker-management-stack && docker compose up -d --pull always
 
 deploy-networking:
 	@echo "Starting docker-networking-stack..."
-	cd docker-networking-stack && COMPOSE_PROFILES=$(NETWORKING_PROFILES) docker compose up -d
+	cd docker-networking-stack && COMPOSE_PROFILES=$(NETWORKING_PROFILES) docker compose up -d --pull always
 
 deploy-auth:
 	@echo "Starting docker-auth-stack..."
-	cd docker-auth-stack && docker compose up -d
+	cd docker-auth-stack && docker compose up -d --pull always
 
 deploy-automation:
 	@echo "Starting docker-automation-stack..."
-	cd docker-automation-stack && docker compose up -d
+	cd docker-automation-stack && docker compose up -d --pull always
 
 # Foundation first: every stack's routes need Traefik from the networking stack
 deploy-all: deploy-networking deploy-auth deploy-management deploy-media-full deploy-automation

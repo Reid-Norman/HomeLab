@@ -3,7 +3,7 @@ name: Security
 # compose-hardening: blocks a push/PR that adds a privileged container, a Docker
 # socket mount, or a service without no-new-privileges (rules in .semgrep/).
 # image-scan: weekly, report-only scan of every image the stacks run, for
-# fixable HIGH/CRITICAL CVEs. Results go to Security → Code scanning.
+# fixable CVEs. CRITICAL goes to Security → Code scanning, HIGH to the run summary.
 # Background: docs/decisions/0011-security-scanning.md
 on:
   push:
@@ -61,11 +61,27 @@ jobs:
       # Report-only (--exit-code 0): these are third-party images, so the fix is
       # bumping a pinned tag or replacing an unmaintained image, not a code change.
       # linux/arm64 because the server is an Apple Silicon Mac.
+      # Only CRITICAL goes to code scanning; HIGH goes to the run's summary, so
+      # the alerts page stays short enough to read. Vulnerabilities only: secret
+      # findings in third-party images are their docs and test fixtures. npm's
+      # own bundled dependencies are skipped because npm never runs at runtime.
+      # Reviewed exceptions live in .trivyignore, each with its reason.
       - name: Trivy
         run: |
-          docker run --rm -v "$PWD:/out" aquasec/trivy:0.75.0 image \
-            --platform linux/arm64 --severity CRITICAL,HIGH --ignore-unfixed \
-            --exit-code 0 --format sarif --output /out/trivy.sarif "${{ matrix.image }}"
+          trivy() {
+            docker run --rm -v "$PWD:/out" -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.75.0 image \
+              --platform linux/arm64 --scanners vuln --ignore-unfixed --ignorefile /out/.trivyignore \
+              --skip-dirs /usr/local/lib/node_modules/npm --skip-dirs /usr/lib/node_modules/npm \
+              --exit-code 0 "$@" "${{ matrix.image }}"
+          }
+          trivy --severity CRITICAL --format sarif --output /out/trivy.sarif
+          trivy --severity HIGH --format table --output /out/high.txt
+          {
+            echo "### ${{ matrix.image }}: HIGH (not uploaded to code scanning)"
+            echo '```'
+            cat high.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Category
         id: category

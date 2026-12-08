@@ -22,11 +22,6 @@
         href: https://seerr.{{HOMEPAGE_VAR_DOMAIN}}
         description: Requests
         siteMonitor: http://seerr:5055
-    - Audiobookshelf:
-        icon: audiobookshelf.svg
-        href: https://audiobookshelf.{{HOMEPAGE_VAR_DOMAIN}}
-        description: Audiobooks
-        siteMonitor: http://audiobookshelf:80
 
 - Downloads:
     - Sonarr:

@@ -52,18 +52,17 @@ These need a person and can't be automated:
 3. **Prowlarr indexers** at `http://localhost:9696`: they need accounts and captchas. `make ansible-sync` then syncs them to Sonarr and Radarr.
 4. **Seerr setup wizard** at `http://localhost:5055` (fresh installs): sign in with your Jellyfin admin, then `make ansible-sync` connects Radarr and Sonarr and sets the defaults for family accounts. To add family members, see [Family access](access.md#family-access).
 5. **Shelfmark** (audiobooks profile): Prowlarr at `http://vpn:9696`, qBittorrent at `http://vpn:5080` with category `audiobooks`.
-6. **Audiobookshelf** (audiobooks profile): add `/media/audiobooks` as a library.
-7. **Recommendarr** (recommendarr profile): add your AI provider.
-8. **Tailscale** *(optional)*: see [Remote access](access.md#remote-access-tailscale).
+6. **Recommendarr** (recommendarr profile): add your AI provider.
+7. **Tailscale** *(optional)*: see [Remote access](access.md#remote-access-tailscale).
 
 ## Choosing what to deploy
 
 | Profile | Services | Use case |
 |---------|----------|----------|
 | `media` | VPN, qBittorrent, Prowlarr, FlareSolverr, Radarr, Sonarr, Jellyfin, Seerr | Movies and TV |
-| `audiobooks` | VPN, qBittorrent, Prowlarr, FlareSolverr, Shelfmark, Audiobookshelf | Audiobooks |
+| `audiobooks` | VPN, qBittorrent, Prowlarr, FlareSolverr, Shelfmark | Audiobook downloads |
 | `recommendarr` | Recommendarr | Optional AI recommendations |
-| `tunnel` (networking) | cloudflared | Public access to Jellyfin and Audiobookshelf |
+| `tunnel` (networking) | cloudflared | Public access to Jellyfin |
 
 ```bash
 make deploy-media                            # movies and TV
