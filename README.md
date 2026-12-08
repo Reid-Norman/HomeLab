@@ -19,8 +19,8 @@ A self-hosted media server run entirely as code. 22 containers in five Docker Co
 |-------|----------|
 | **docker-networking-stack** | Traefik, AdGuard Home, cloudflared *(optional `tunnel` profile)* |
 | **docker-auth-stack** | Authelia |
-| **docker-management-stack** | Homepage, Portainer, Watchtower, Uptime Kuma, Dozzle |
-| **docker-media-stack** | Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark, Audiobookshelf |
+| **docker-management-stack** | Homepage, Portainer, Uptime Kuma, Dozzle |
+| **docker-media-stack** | Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark |
 | **docker-automation-stack** | Semaphore, PostgreSQL |
 
 ## Quick start

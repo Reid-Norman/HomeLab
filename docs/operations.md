@@ -58,7 +58,10 @@ make ansible-sync                  # re-apply API configuration
 
 ### Act on an image scan
 
-The weekly Trivy run lists fixable CVEs per image under **Security → Code scanning**. For each image, either bump the pinned tag (Authelia, Postgres, Uptime Kuma, Homepage), replace an image that stays behind, or dismiss the alert in GitHub with the reason. `:latest` images are updated by Watchtower, so their alerts clear on their own if the upstream image is maintained.
+The weekly Trivy run lists fixable **CRITICAL** CVEs per image under **Security → Code scanning**; fixable HIGH ones are in that run's summary (*Actions → Security → the weekly run*). For each image, either merge Dependabot's tag bump (cloudflared, Authelia, Postgres, Uptime Kuma, Homepage), redeploy to pull a fixed `:latest` (`make deploy-*` pulls first), replace an image that stays behind, or record why it doesn't apply.
+
+- **Doesn't apply here** (wrong platform or OS, code that never runs): add the CVE to `.trivyignore` with the reason, so it stays out of every image's results.
+- **Applies, but no fix yet:** dismiss the alert in GitHub as *won't fix* with the reason, and check again on the next run.
 
 When an image is removed from the stacks, its alerts stay open, because nothing rescans it. Delete its results (the category is `trivy-` plus the image name with `/` and `:` turned into `-`):
 

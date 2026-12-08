@@ -25,3 +25,16 @@ Semgrep's registry ruleset for compose (`p/docker-compose`) matched nothing here
 - Traefik, Portainer, Watchtower and Dozzle still have full Docker API access. A read-only socket proxy for Traefik and Dozzle would narrow that, but isn't done yet.
 - The first trial scan found an image well behind its Debian base (Shelfmark) and fixable CVEs in the pinned Authelia 4.39. Someone has to read the weekly results; the runbook is in [Operations](../operations.md#act-on-an-image-scan).
 - Rules we maintain ourselves don't get upstream updates. There are four of them, so that's acceptable.
+
+## Update (December 2026): critical-only alerts, no Watchtower
+
+The first weeks of results put about 3,800 open alerts on the code scanning page, which nobody could read. Three-quarters were one package: the Chromium bundled in FlareSolverr. Another 200 were tools bundled in the Semaphore image that never run. So:
+
+- **Only CRITICAL goes to code scanning.** HIGH findings go to the run's job summary instead. The page lists what needs a decision, and HIGH is still one click away.
+- **Vulnerabilities only** (`--scanners vuln`). The secret scanner flagged an AWS example key in a third-party module's docs.
+- **npm's own bundled dependencies are skipped.** Node images ship npm, but the apps never run it.
+- **`.trivyignore` holds reviewed exceptions,** each with its reason: for example a 32-bit-only OpenSSL CVE (the server is arm64) and a Windows-only cross-spawn CVE.
+- **Audiobookshelf was removed.** It was public through the tunnel with open critical CVEs (including SQL injection), and nobody used it.
+- **Watchtower was removed.** Its project is archived, its image carried unpatched criticals, and it held the Docker socket. Pinned tags are now bumped by Dependabot (`docker-compose` ecosystem, weekly, grouped), and `make deploy-*` pulls before starting, which refreshes `:latest` images. Updates now happen when a person deploys, not by themselves overnight.
+- **cloudflared is pinned.** It's the internet-facing edge, so updates should be reviewed changes, not silent ones.
+- **Uptime Kuma stays on 1.x for now.** 2.x breaks the `lucasheld.uptime_kuma` collection the `uptime_kuma` role uses, so moving needs the role reworked first. Dependabot ignores its major updates until then.

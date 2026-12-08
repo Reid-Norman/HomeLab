@@ -11,10 +11,10 @@
 | Radarr | `radarr.domain` | AdGuard Home | `adguard.domain` |
 | Prowlarr | `prowlarr.domain` | Traefik dashboard | `traefik.domain` |
 | qBittorrent | `qbittorrent.domain` | Authelia | `auth.domain` |
-| Shelfmark | `shelfmark.domain` | Audiobookshelf | `audiobookshelf.domain` |
+| Shelfmark | `shelfmark.domain` | | |
 | Recommendarr | `recommendarr.domain` | | |
 
-Public through Cloudflare Tunnel: `jellyfin.domain` and `audiobooks.domain`. Seerr isn't public: family request from inside the Moonfin app ([Family access](#family-access)).
+Public through Cloudflare Tunnel: `jellyfin.domain` only. Seerr isn't public: family request from inside the Moonfin app ([Family access](#family-access)).
 
 ## Home network DNS
 
@@ -32,7 +32,7 @@ AdGuard Home has the same `*.domain` rewrite for devices that use it for ad bloc
 Admin pages sit behind one Authelia login with two-factor: Sonarr, Radarr, Prowlarr, qBittorrent, Shelfmark, Recommendarr, Homepage, Portainer, Uptime Kuma, Dozzle, Semaphore, AdGuard and the Traefik dashboard. One login covers all of them, because the session cookie is on the apex domain.
 
 - **Second logins:** Sonarr, Radarr, Prowlarr and qBittorrent skip their own login behind Authelia. Portainer, Semaphore, AdGuard and Uptime Kuma keep theirs; Portainer controls the whole Docker host, so it deliberately needs both.
-- **Not behind Authelia:** Jellyfin and Audiobookshelf, whose TV and phone apps call the API directly and can't get past a login page, so they keep their own logins. Seerr isn't either: it's home network and Tailscale only, and you sign in with your Jellyfin account.
+- **Not behind Authelia:** Jellyfin, whose TV and phone apps call the API directly and can't get past a login page, so it keeps its own login. Seerr isn't either: it's home network and Tailscale only, and you sign in with your Jellyfin account.
 - **Admins only:** every Authelia user is in the `admins` group. Family members get Jellyfin accounts, not Authelia ones, so they can't open the start page or any admin page.
 - **No bypass through ports:** admin ports are published on `127.0.0.1` only. The Mac and Ansible use `http://localhost:<port>`; other devices can't skip Authelia that way.
 - **Fails closed:** if Authelia is down, admin routes return 404 instead of opening.

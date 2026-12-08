@@ -41,7 +41,7 @@ Run `make ansible-sync` and read the `tailscale` role's message. It says whether
 
 ## Docker API version errors
 
-Docker Desktop negotiates API versions differently from Linux. Traefik needs v3.6 or newer; Watchtower needs `DOCKER_API_VERSION=1.44` (already set).
+Docker Desktop negotiates API versions differently from Linux. Traefik needs v3.6 or newer.
 
 ## A service can't reach another
 

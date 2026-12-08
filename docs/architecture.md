@@ -6,8 +6,8 @@
 |-------|----------|---------|
 | **docker-networking-stack** | Traefik, AdGuard Home, cloudflared *(optional `tunnel` profile)* | How traffic gets in: reverse proxy, TLS, security headers, DNS, public tunnel |
 | **docker-auth-stack** | Authelia | Who is allowed in: one login with two-factor for every admin page |
-| **docker-management-stack** | Homepage, Portainer, Watchtower, Uptime Kuma, Dozzle | Watching and running the server: start page, containers, monitoring, logs, auto-updates |
-| **docker-media-stack** | Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark, Audiobookshelf | Media acquisition, streaming and audiobooks |
+| **docker-management-stack** | Homepage, Portainer, Uptime Kuma, Dozzle | Watching and running the server: start page, containers, monitoring, logs |
+| **docker-media-stack** | Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark | Media acquisition, streaming and audiobooks |
 | **docker-automation-stack** | Semaphore, PostgreSQL | Ansible UI for running playbooks from a browser |
 
 ## Stack layout
@@ -18,7 +18,7 @@ Each stack has one purpose, and dependencies only point down the list. Arrows po
 flowchart TD
     networking["networking<br/>Traefik · AdGuard · cloudflared"]
     auth["auth<br/>Authelia"]
-    management["management<br/>Homepage · Portainer · Uptime Kuma · Dozzle · Watchtower"]
+    management["management<br/>Homepage · Portainer · Uptime Kuma · Dozzle"]
     media["media<br/>Jellyfin · *arr · qBittorrent · VPN · audiobooks"]
     automation["automation<br/>Semaphore"]
     auth --> networking
@@ -49,7 +49,7 @@ flowchart LR
     subgraph home [Home network or Tailscale]
         dev((Your device)) -->|"*.example.com → 192.168.1.100<br/>public DNS-only record"| traefik
     end
-    tunnel --> apps["Jellyfin · Audiobookshelf"]
+    tunnel --> apps["Jellyfin"]
     apps -. "Moonbase plugin" .-> seerr[Seerr]
     traefik[Traefik :443<br/>wildcard cert, HSTS] --> apps
     traefik --> seerr
@@ -58,7 +58,7 @@ flowchart LR
     fa -->|not logged in| login[auth.example.com]
 ```
 
-- **Public, through Cloudflare Tunnel:** only Jellyfin and Audiobookshelf. `cloudflared` connects out to Cloudflare, so the router has no open ports. Family request through Jellyfin's Moonbase plugin, which calls Seerr inside the Docker network ([ADR 0012](decisions/0012-family-requests-through-moonfin.md)).
+- **Public, through Cloudflare Tunnel:** only Jellyfin. `cloudflared` connects out to Cloudflare, so the router has no open ports. Family request through Jellyfin's Moonbase plugin, which calls Seerr inside the Docker network ([ADR 0012](decisions/0012-family-requests-through-moonfin.md)).
 - **Home network:** a public, DNS-only `*.domain` record points at the server's private IP, so every device finds these names with the DNS it already uses ([ADR 0006](decisions/0006-public-dns-only-wildcard.md)).
 - **Away from home:** Tailscale routes the server's private IP to your own devices, so the same URLs work anywhere ([ADR 0010](decisions/0010-tailscale-remote-access.md)).
 
