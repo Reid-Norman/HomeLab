@@ -10,3 +10,23 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Bumps pinned image tags in the compose files (cloudflared, Authelia,
+  # Postgres, Uptime Kuma, Homepage). `:latest` images are refreshed by
+  # `make deploy-*`, which pulls before starting. Replaces Watchtower.
+  - package-ecosystem: docker-compose
+    directories:
+      - /docker-networking-stack
+      - /docker-auth-stack
+      - /docker-management-stack
+      - /docker-media-stack
+      - /docker-automation-stack
+    schedule:
+      interval: weekly
+    groups:
+      images:
+        patterns: ["*"]
+    ignore:
+      # 2.x breaks the lucasheld.uptime_kuma Ansible collection (1.x API only)
+      - dependency-name: louislam/uptime-kuma
+        update-types: ["version-update:semver-major"]

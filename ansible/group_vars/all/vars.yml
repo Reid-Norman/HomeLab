@@ -114,7 +114,6 @@ seerr_quota_tv: {limit: 10, days: 7}
 # Everything else is LAN/Tailscale only, via AdGuard + Traefik
 cloudflare_tunnel_subdomains:
   - jellyfin
-  - audiobooks
 
 # Public DNS-only A records pointing at the server's LAN IP ("*" = *.domain).
 # Lets LAN devices resolve home-network hostnames without using AdGuard
@@ -171,9 +170,6 @@ uptime_kuma_monitors:
   - name: "Homepage"
     type: http
     url: "http://homepage:3000/api/healthcheck"
-  - name: "Audiobookshelf"
-    type: http
-    url: "http://audiobookshelf:80"
   - name: "Shelfmark"
     type: http
     url: "http://shelfmark:8084"
@@ -181,3 +177,4 @@ uptime_kuma_monitors:
 # Monitors removed from Uptime Kuma when present (renamed or retired services)
 uptime_kuma_retired_monitors:
   - "Jellyseerr"  # replaced by "Seerr"
+  - "Audiobookshelf"  # removed

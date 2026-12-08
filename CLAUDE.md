@@ -12,8 +12,8 @@ Five independent Docker Compose stacks at the repo root, each with its own `dock
 
 - **docker-networking-stack/** — Traefik, AdGuard Home, Cloudflared (optional `tunnel` profile)
 - **docker-auth-stack/** — Authelia (single sign-on with 2FA for admin pages; config rendered from `authelia/*.j2`)
-- **docker-management-stack/** — Homepage (start page at `home.domain`; tiles in `homepage/*.yaml`), Portainer, Watchtower, Uptime Kuma, Dozzle
-- **docker-media-stack/** — Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark, Audiobookshelf
+- **docker-management-stack/** — Homepage (start page at `home.domain`; tiles in `homepage/*.yaml`), Portainer, Uptime Kuma, Dozzle
+- **docker-media-stack/** — Jellyfin, Sonarr, Radarr, Prowlarr, qBittorrent, Seerr, FlareSolverr, Gluetun VPN, Recommendarr, Shelfmark
 - **docker-automation-stack/** — Semaphore (Ansible UI)
 
 Ansible config lives in `ansible/` with roles for: env_files, cloudflare_tunnel, cloudflare_dns, tailscale, qbittorrent, prowlarr, sonarr, radarr, jellyfin, seerr, recyclarr, adguard, traefik, authelia, homepage, uptime_kuma, semaphore. Main playbook is `ansible/site.yml`. Non-secret vars in `ansible/group_vars/all/vars.yml`, encrypted secrets in `ansible/group_vars/all/vault.yml`.
@@ -65,13 +65,13 @@ cd docker-media-stack && docker compose up -d
 
 - **VPN namespace:** Services needing VPN (qBittorrent, Prowlarr, FlareSolverr) use `network_mode: "service:vpn"` — their ports are exposed via the Gluetun container, not directly.
 - **Static IPs:** Radarr (`.200`) and Sonarr (`.201`) get static container IPs for stable inter-service communication. Traefik (`.202`) has one so qBittorrent can trust only it (requests that passed Authelia). Never whitelist the whole subnet anywhere: host/LAN traffic arrives from the gateway `172.20.0.1`.
-- **Single sign-on:** admin routers carry `traefik.http.routers.<name>.middlewares=${ADMIN_MIDDLEWARES}` (from `traefik_admin_middlewares` in vars.yml, default `authelia@docker`; `traefik-auth@docker` is the basic-auth fallback without the auth stack). Jellyfin, Seerr and Audiobookshelf stay off it because their apps call the API directly. Authelia users are admins only; family members are Jellyfin users who request through the Moonfin app (Jellyfin's Moonbase plugin relays to Seerr inside the Docker network). Admin ports are published on `127.0.0.1` only so the LAN can't bypass Authelia.
+- **Single sign-on:** admin routers carry `traefik.http.routers.<name>.middlewares=${ADMIN_MIDDLEWARES}` (from `traefik_admin_middlewares` in vars.yml, default `authelia@docker`; `traefik-auth@docker` is the basic-auth fallback without the auth stack). Jellyfin and Seerr stay off it because their apps call the API directly. Authelia users are admins only; family members are Jellyfin users who request through the Moonfin app (Jellyfin's Moonbase plugin relays to Seerr inside the Docker network). Admin ports are published on `127.0.0.1` only so the LAN can't bypass Authelia.
 - **Shared network:** All stacks share the `homelab-network` Docker network (172.20.0.0/16) so Traefik can route to any container by name.
 - **Traefik labels:** Routing is declarative via Docker labels on each service — `traefik.enable=true`, `Host()` rule, `websecure` entrypoint, and loadbalancer port. No `certresolver` label on routers or the entrypoint (either makes Traefik issue a cert per router). The `traefik-dashboard` router alone requests the `domain` + `*.domain` wildcard, and `websecure` has `http.tls=true` so all routers reuse it. VPN-namespaced services (qBittorrent, Prowlarr) get their labels on the Gluetun container.
 - **Ansible post-config:** After containers are running, Ansible roles configure services by calling their REST APIs (health checks, indexer setup, download client wiring, DNS rewrites).
 - **Stack layout:** one purpose per stack, and dependencies only point down (networking → management → media → automation). Networking depends on no other stack. Optional pieces are Compose profiles so each stack is reusable on its own. Before adding a service, decide its stack by dependency direction and where its secrets would end up.
 - **Security headers:** the `security-headers` middleware (HSTS, nosniff, referrer policy) is defined on the Traefik container and applied to every route through the `websecure` entrypoint. Don't add it per router.
-- **Hostname-based access:** All services accessed via `*.domain` — AdGuard provides DNS rewriting to the server's LAN IP, Traefik handles reverse proxy + TLS via one Let's Encrypt wildcard cert (Cloudflare DNS-01 challenge). Only `jellyfin` and `audiobooks` are public, via Cloudflare Tunnel; Seerr is not. Remote admin access is Tailscale only: the host's Homebrew `tailscaled` advertises `<server LAN IP>/32`, so the same `*.domain` URLs work away from home. It's set up by hand (sudo + browser login); the `tailscale` role only reports status and never fails the play
+- **Hostname-based access:** All services accessed via `*.domain` — AdGuard provides DNS rewriting to the server's LAN IP, Traefik handles reverse proxy + TLS via one Let's Encrypt wildcard cert (Cloudflare DNS-01 challenge). Only `jellyfin` is public, via Cloudflare Tunnel; Seerr is not. Remote admin access is Tailscale only: the host's Homebrew `tailscaled` advertises `<server LAN IP>/32`, so the same `*.domain` URLs work away from home. It's set up by hand (sudo + browser login); the `tailscale` role only reports status and never fails the play
 
 ## Key Service Relationships
 
@@ -82,7 +82,6 @@ Seerr → Radarr/Sonarr  (media requests; successor to Jellyseerr)
 Jellyfin  (serves media library)
 Shelfmark → Prowlarr  (audiobook indexer search)
 Shelfmark → qBittorrent  (audiobook download client)
-Audiobookshelf  (serves audiobook library)
 AdGuard Home  (DNS rewriting for *.domain → server LAN IP)
 Traefik  (reverse proxy + TLS termination)
 ```
