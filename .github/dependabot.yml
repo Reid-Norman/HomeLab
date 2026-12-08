@@ -1,6 +1,7 @@
 # Keeps the actions in .github/workflows current (e.g. the CodeQL v3 and
-# Node 20 deprecations). One grouped PR a month. The Semgrep and Trivy image
-# tags inside security.yml aren't covered: bump those by hand.
+# Node 20 deprecations). One grouped PR a month. Actions are pinned to commit
+# SHAs with the tag as a comment; Dependabot bumps both. The Semgrep and Trivy
+# image tags inside security.yml aren't covered: bump those by hand.
 version: 2
 updates:
   - package-ecosystem: github-actions

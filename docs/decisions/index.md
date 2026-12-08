@@ -16,3 +16,4 @@ Short records of the decisions that aren't obvious from the code: the context, w
 | [0010](0010-tailscale-remote-access.md) | Tailscale subnet route for remote access | 2026-10-25 |
 | [0011](0011-security-scanning.md) | Scan compose hardening on every push, images weekly | 2026-10-27 |
 | [0012](0012-family-requests-through-moonfin.md) | Family requests inside the Moonfin app; Seerr off the internet | 2026-10-27 |
+| [0013](0013-github-repository-hardening.md) | Harden the public GitHub repository | 2026-12-08 |

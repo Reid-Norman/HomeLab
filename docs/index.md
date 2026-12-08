@@ -28,7 +28,7 @@ These docs are both the operating manual and a write-up of how the system was de
 **Engineering process**
 
 - Every change lands as a reviewed pull request with lint, Ansible checks, shellcheck, secret scanning and a container-hardening scan in CI, and a weekly scan reports vulnerable images.
-- Twelve [architecture decision records](decisions/index.md) explain the non-obvious choices, including the incidents that led to them.
+- Thirteen [architecture decision records](decisions/index.md) explain the non-obvious choices, including the incidents that led to them.
 - Built with an AI pair programmer under human review: see [How this was built](how-it-was-built.md).
 
 ## At a glance

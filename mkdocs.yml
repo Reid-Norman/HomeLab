@@ -67,3 +67,4 @@ nav:
       - decisions/0010-tailscale-remote-access.md
       - decisions/0011-security-scanning.md
       - decisions/0012-family-requests-through-moonfin.md
+      - decisions/0013-github-repository-hardening.md
