@@ -1,7 +1,7 @@
 name: docker-automation-stack
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: semaphore-db
     restart: unless-stopped
     security_opt:
